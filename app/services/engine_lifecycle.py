@@ -17,7 +17,13 @@ from urllib.parse import urlparse
 
 import httpx
 
-from app.config import PROJECT_ROOT, load_settings, resolve_ffmpeg_executable, resolve_ytdlp_executable
+from app.config import (
+    DATA_DIR,
+    PROJECT_ROOT,
+    load_settings,
+    resolve_ffmpeg_executable,
+    resolve_ytdlp_executable,
+)
 from app.services.engine_status import get_engine_status, normalize_runtime
 from app.utils.encoding import decode_bytes, subprocess_env
 
@@ -165,7 +171,7 @@ def resolve_alist_binary(binary_path: str = "") -> Optional[str]:
         "/opt/homebrew/bin/alist",
         "/usr/local/bin/alist",
         str(PROJECT_ROOT / "bin" / "alist"),
-        str(PROJECT_ROOT / "data" / "alist" / "alist"),
+        str(DATA_DIR / "alist" / "alist"),
         str(Path.home() / "alist" / "alist"),
     ):
         if Path(candidate).is_file():
@@ -675,7 +681,7 @@ class EngineLifecycleService:
         await self._alist_start(job)
 
     def _alist_data_dir(self) -> Path:
-        data_dir = PROJECT_ROOT / "data" / "alist"
+        data_dir = DATA_DIR / "alist"
         data_dir.mkdir(parents=True, exist_ok=True)
         return data_dir
 

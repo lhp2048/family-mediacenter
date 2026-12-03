@@ -68,7 +68,7 @@ Response:
 }
 ```
 
-`version` comes from `family-product.json` at install root (`dev` in development).
+`version` comes from `product.json` at install root (`dev` in development).
 
 ### Create Download
 

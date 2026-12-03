@@ -33,7 +33,7 @@ copy /Y "%ROOT%\config.yaml" "%DIST%\config.yaml" >nul
 copy /Y "%ROOT%\pyproject.toml" "%DIST%\pyproject.toml" >nul
 copy /Y "%ROOT%\README.md" "%DIST%\README.md" >nul
 if exist "%ROOT%\docker-compose.yml" copy /Y "%ROOT%\docker-compose.yml" "%DIST%\docker-compose.yml" >nul
-copy /Y "%ROOT%\family-product.json" "%DIST%\family-product.json" >nul
+copy /Y "%ROOT%\product.json" "%DIST%\product.json" >nul
 copy /Y "%ROOT%\deploy\INSTALL.txt" "%DIST%\INSTALL.txt" >nul
 
 for %%F in (service install) do (
@@ -55,7 +55,7 @@ for %%F in (install-workbuddy-skill install-skill) do (
 "%PYTHON%" "%SCRIPT_DIR%normalize_shell.py" "%ROOT%\deploy" "%DIST%"
 if errorlevel 1 exit /b 1
 
-"%PYTHON%" "%SCRIPT_DIR%validate_manifest.py" "%ROOT%\family-product.json" --dist "%DIST%"
+"%PYTHON%" "%SCRIPT_DIR%validate_manifest.py" "%ROOT%\product.json" --dist "%DIST%"
 if errorlevel 1 exit /b 1
 
 echo.

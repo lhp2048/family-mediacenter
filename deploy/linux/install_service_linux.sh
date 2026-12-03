@@ -79,6 +79,14 @@ PYTHON="${APP_ROOT}/.venv/bin/python"
 patch_config_server "${APP_ROOT}" "${BIND}" "${PORT}" "${PYTHON}" || exit 1
 ensure_runtime_dirs "${APP_ROOT}"
 
+echo "==> migrate runtime data (install data/downloads or .previous -> external data root)"
+if ! (
+  cd "${APP_ROOT}"
+  "${PYTHON}" -c "from app.config import DATA_ROOT, DOWNLOAD_DIR; print('DATA_ROOT', DATA_ROOT); print('DOWNLOAD_DIR', DOWNLOAD_DIR)"
+); then
+  echo "warning: pre-migrate failed; will retry on service start" >&2
+fi
+
 if declare -F kill_port_listeners >/dev/null; then
   kill_port_listeners "${PORT}"
 fi

@@ -27,7 +27,7 @@ cp "${ROOT}/config.yaml" "${DIST}/config.yaml"
 cp "${ROOT}/pyproject.toml" "${DIST}/pyproject.toml"
 cp "${ROOT}/README.md" "${DIST}/README.md"
 [[ -f "${ROOT}/docker-compose.yml" ]] && cp "${ROOT}/docker-compose.yml" "${DIST}/docker-compose.yml"
-cp "${ROOT}/family-product.json" "${DIST}/family-product.json"
+cp "${ROOT}/product.json" "${DIST}/product.json"
 cp "${ROOT}/deploy/INSTALL.txt" "${DIST}/INSTALL.txt"
 
 for name in service install; do
@@ -51,7 +51,7 @@ chmod +x "${DIST}/scripts/lib/"*.sh 2>/dev/null || true
 
 "${PYTHON}" "${SCRIPT_DIR}/normalize_shell.py" "${ROOT}/deploy" "${DIST}"
 
-"${PYTHON}" "${SCRIPT_DIR}/validate_manifest.py" "${ROOT}/family-product.json" --dist "${DIST}"
+"${PYTHON}" "${SCRIPT_DIR}/validate_manifest.py" "${ROOT}/product.json" --dist "${DIST}"
 
 echo ""
 echo "构建完成: ${DIST}"

@@ -3,7 +3,7 @@
   "id": "family_mediacenter",
   "title": "Family Media Center",
   "subtitle": "统一下载与媒体管理（yt-dlp / aria2 / Alist）",
-  "version": "26.1124.2155",
+  "version": "26.1203.2120",
   "port": 18026,
   "defaultInstallDir": "~/family_mediacenter",
   "zipNameHint": "family_mediacenter.zip",
@@ -14,7 +14,7 @@
     "config.yaml",
     "pyproject.toml",
     "README.md",
-    "family-product.json",
+    "product.json",
     "INSTALL.txt",
     "install.bat",
     "install.sh",
@@ -68,5 +68,12 @@
     "windows": {
       "serviceScript": "service.bat"
     }
-  }
+  },
+  "preservePaths": [
+    "data",
+    "downloads",
+    "logs",
+    ".env",
+    "site-config.json"
+  ]
 }

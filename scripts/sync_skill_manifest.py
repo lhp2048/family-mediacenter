@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 skills/*/SKILL.md 同步 family-product.json 的 skills 描述（打包前调用）。"""
+"""从 skills/*/SKILL.md 同步 product.json 的 skills 描述（打包前调用）。"""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS_DIR = ROOT / "skills"
-MANIFEST_PATH = ROOT / "family-product.json"
+MANIFEST_PATH = ROOT / "product.json"
 
 DEFAULT_INSTALL_SCRIPTS = {
     "workbuddy": {
@@ -87,7 +87,7 @@ def sync_manifest(*, manifest_path: Path | None = None, dist_path: Path | None =
     manifest_path.write_text(text, encoding="utf-8")
 
     if dist_path is not None:
-        dist_manifest = dist_path / "family-product.json"
+        dist_manifest = dist_path / "product.json"
         if dist_manifest.is_file():
             dist_manifest.write_text(text, encoding="utf-8")
 
@@ -97,16 +97,16 @@ def sync_manifest(*, manifest_path: Path | None = None, dist_path: Path | None =
 def main() -> int:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Sync skills metadata into family-product.json")
+    parser = argparse.ArgumentParser(description="Sync skills metadata into product.json")
     parser.add_argument(
         "--manifest",
         default=str(MANIFEST_PATH),
-        help="Path to family-product.json",
+        help="Path to product.json",
     )
     parser.add_argument(
         "--dist",
         default=str(ROOT / "dist"),
-        help="Sync dist/family-product.json if present",
+        help="Sync dist/product.json if present",
     )
     args = parser.parse_args()
 

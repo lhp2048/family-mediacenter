@@ -18,16 +18,16 @@ if [[ -x "${ROOT}/.venv/bin/python" ]]; then
 fi
 
 "${PYTHON}" "${SCRIPT_DIR}/sync_skill_manifest.py" \
-  --manifest "${ROOT}/family-product.json" \
+  --manifest "${ROOT}/product.json" \
   --dist "${DIST}"
 
 "${PYTHON}" "${SCRIPT_DIR}/bump_manifest_version.py" \
-  --manifest "${ROOT}/family-product.json" \
+  --manifest "${ROOT}/product.json" \
   --dist "${DIST}"
 
-"${PYTHON}" "${SCRIPT_DIR}/validate_manifest.py" "${ROOT}/family-product.json" --dist "${DIST}"
+"${PYTHON}" "${SCRIPT_DIR}/validate_manifest.py" "${ROOT}/product.json" --dist "${DIST}"
 
-ZIP_NAME="$("${PYTHON}" "${SCRIPT_DIR}/read_manifest_field.py" "${ROOT}/family-product.json" zipNameHint family_mediacenter.zip)"
+ZIP_NAME="$("${PYTHON}" "${SCRIPT_DIR}/read_manifest_field.py" "${ROOT}/product.json" zipNameHint family_mediacenter.zip)"
 ZIP_FILE="${OUT_DIR}/${ZIP_NAME}"
 mkdir -p "${OUT_DIR}"
 rm -f "${ZIP_FILE}"
@@ -35,7 +35,7 @@ rm -f "${ZIP_FILE}"
 "${PYTHON}" "${SCRIPT_DIR}/make_zip.py" "${DIST}" "${ZIP_FILE}"
 
 "${PYTHON}" "${SCRIPT_DIR}/write_package_info.py" \
-  --manifest "${ROOT}/family-product.json" \
+  --manifest "${ROOT}/product.json" \
   --zip "${ZIP_FILE}" \
   --dist "${DIST}"
 

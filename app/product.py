@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from app.config import PROJECT_ROOT
 
-MANIFEST_PATH = PROJECT_ROOT / "family-product.json"
+MANIFEST_PATH = PROJECT_ROOT / "product.json"
 
 
 @lru_cache(maxsize=1)

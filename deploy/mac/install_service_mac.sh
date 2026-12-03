@@ -112,6 +112,16 @@ PYTHON="${APP_ROOT}/.venv/bin/python"
 patch_config_server "${APP_ROOT}" "${BIND}" "${PORT}" "${PYTHON}" || exit 1
 ensure_runtime_dirs "${APP_ROOT}"
 
+# MXOnePeer upgrade keeps old tree as <install>.previous until install+restart succeed.
+# Migrate now (before that directory is deleted) into the external data root.
+echo "==> 迁移运行时数据（安装目录 data/downloads 或 .previous → 外部数据根）"
+if ! (
+  cd "${APP_ROOT}"
+  "${PYTHON}" -c "from app.config import DATA_ROOT, DOWNLOAD_DIR; print('DATA_ROOT', DATA_ROOT); print('DOWNLOAD_DIR', DOWNLOAD_DIR)"
+); then
+  echo "警告: 预迁移失败，将在服务启动时再试" >&2
+fi
+
 if declare -F kill_port_listeners >/dev/null; then
   kill_port_listeners "${PORT}"
 fi

@@ -7,17 +7,33 @@ import yaml
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.runtime_paths import migrate_legacy_named_dir, resolve_family_data_root
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_FILE = PROJECT_ROOT / "config.yaml"
-DATA_DIR = PROJECT_ROOT / "data"
-LOGS_DIR = PROJECT_ROOT / "logs"
+# Runtime data lives outside the install tree (upgrade-safe).
+DATA_ROOT = resolve_family_data_root(
+    product_id="family_mediacenter",
+    env_var="FAMILY_MEDIACENTER_DATA",
+    install_root=PROJECT_ROOT,
+    legacy_relative="data",
+)
+DATA_DIR = DATA_ROOT
+LOGS_DIR = DATA_ROOT / "logs"
+LOGS_DIR.mkdir(parents=True, exist_ok=True)
 DB_PATH = DATA_DIR / "family_mediacenter.db"
+_DOWNLOADS_ROOT = migrate_legacy_named_dir(
+    data_root=DATA_ROOT,
+    install_root=PROJECT_ROOT,
+    relative="downloads",
+    marker_name=".migrated_downloads",
+)
 DEFAULT_DOWNLOAD_REL = "downloads/multimedia"
-DOWNLOAD_DIR = PROJECT_ROOT / "downloads" / "multimedia"
+DOWNLOAD_DIR = _DOWNLOADS_ROOT / "multimedia"
 
 
 def default_download_dir() -> str:
-    return DEFAULT_DOWNLOAD_REL
+    return str(DOWNLOAD_DIR)
 
 
 DEFAULT_YTDLP_PATH = "yt-dlp"
@@ -79,25 +95,26 @@ def resolve_ffprobe_executable(ffmpeg_path: str | None = None) -> str:
     return found or "ffprobe"
 
 def resolve_download_dir(path: str | None = None) -> str:
-    """Resolve download path; relative paths are under project root.
-
-    Stale absolute paths from another machine (packaged config) fall back to
-    PROJECT_ROOT/downloads/multimedia instead of crashing on import.
-    """
-    fallback = (PROJECT_ROOT / DEFAULT_DOWNLOAD_REL).resolve()
+    """Resolve download path; relative paths are under the runtime data root."""
+    fallback = DOWNLOAD_DIR.resolve()
     raw = (path or default_download_dir()).strip() or default_download_dir()
     target = Path(raw)
     if not target.is_absolute():
-        target = (PROJECT_ROOT / target).resolve()
+        # Accept legacy "downloads/multimedia" relative to data root or install
+        if raw.replace("\\", "/").startswith("downloads/"):
+            target = (DATA_ROOT / raw).resolve()
+        else:
+            target = (DATA_ROOT / raw).resolve()
     else:
         target = target.resolve()
-        # Absolute path outside this install → treat as portable relative default
         try:
-            target.relative_to(PROJECT_ROOT.resolve())
+            target.relative_to(DATA_ROOT.resolve())
         except ValueError:
-            # Keep only if already usable; otherwise remap to install tree
-            if not target.is_dir():
-                target = fallback
+            try:
+                target.relative_to(PROJECT_ROOT.resolve())
+            except ValueError:
+                if not target.is_dir():
+                    target = fallback
 
     try:
         target.mkdir(parents=True, exist_ok=True)
@@ -111,16 +128,16 @@ def resolve_download_dir(path: str | None = None) -> str:
 
 
 def download_dir_for_config(abs_or_rel: str) -> str:
-    """Prefer project-relative path when saving config (portable across machines)."""
+    """Prefer data-root-relative path when saving config."""
     raw = (abs_or_rel or "").strip()
     if not raw:
-        return DEFAULT_DOWNLOAD_REL
+        return str(DOWNLOAD_DIR)
     p = Path(raw)
     if not p.is_absolute():
         return raw.replace("\\", "/")
     try:
-        rel = p.resolve().relative_to(PROJECT_ROOT.resolve())
-        return rel.as_posix() or DEFAULT_DOWNLOAD_REL
+        rel = p.resolve().relative_to(DATA_ROOT.resolve())
+        return rel.as_posix() or str(DOWNLOAD_DIR)
     except ValueError:
         return raw
 

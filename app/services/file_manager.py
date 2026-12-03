@@ -51,7 +51,9 @@ def get_download_root() -> Path:
 
 def get_storage_root() -> Path:
     """Whole downloads/ tree (multimedia + ebooks, etc.)."""
-    root = (PROJECT_ROOT / "downloads").resolve()
+    from app.config import DATA_ROOT
+
+    root = (DATA_ROOT / "downloads").resolve()
     root.mkdir(parents=True, exist_ok=True)
     return root
 
