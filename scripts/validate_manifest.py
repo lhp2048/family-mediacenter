@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""校验 family-product.json，打包前调用。"""
+"""校验 product.json，打包前调用。"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def validate_file(manifest_path: Path, *, check_dist: Path | None = None) -> dic
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     for key in REQUIRED_FIELDS:
         if not data.get(key):
-            raise ValueError(f"family-product.json 缺少必填字段: {key}")
+            raise ValueError(f"product.json 缺少必填字段: {key}")
     if data.get("manifestVersion") != 1:
         raise ValueError("manifestVersion 必须为 1")
     if check_dist and check_dist.is_dir():
@@ -32,8 +32,8 @@ def main() -> int:
     import argparse
 
     root = Path(__file__).resolve().parents[1]
-    parser = argparse.ArgumentParser(description="Validate family-product.json")
-    parser.add_argument("manifest", nargs="?", default=str(root / "family-product.json"))
+    parser = argparse.ArgumentParser(description="Validate product.json")
+    parser.add_argument("manifest", nargs="?", default=str(root / "product.json"))
     parser.add_argument("--dist", default="")
     args = parser.parse_args()
 
@@ -45,7 +45,7 @@ def main() -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
-    print("OK: family-product.json")
+    print("OK: product.json")
     print(f"  id:      {manifest['id']}")
     print(f"  title:   {manifest['title']}")
     print(f"  version: {manifest.get('version') or '(未填)'}")

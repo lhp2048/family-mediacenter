@@ -53,6 +53,26 @@ if [[ $# -lt 1 ]]; then
 fi
 
 ACTION="$1"
+
+# MXOnePeer global install record
+MXONEPEER_RECORD_READY=0
+_MX_LIB=""
+if [[ -n "${SELF_DIR:-}" && -f "${SELF_DIR}/scripts/lib/mxonepeer_record.sh" ]]; then
+  _MX_LIB="${SELF_DIR}/scripts/lib/mxonepeer_record.sh"
+elif [[ -n "${SELF_DIR:-}" && -f "${SELF_DIR}/lib/mxonepeer_record.sh" ]]; then
+  _MX_LIB="${SELF_DIR}/lib/mxonepeer_record.sh"
+elif [[ -n "${ROOT:-}" && -f "${ROOT}/scripts/lib/mxonepeer_record.sh" ]]; then
+  _MX_LIB="${ROOT}/scripts/lib/mxonepeer_record.sh"
+elif [[ -n "${ROOT:-}" && -f "${ROOT}/lib/mxonepeer_record.sh" ]]; then
+  _MX_LIB="${ROOT}/lib/mxonepeer_record.sh"
+fi
+if [[ -n "$_MX_LIB" ]]; then
+  # shellcheck disable=SC1090
+  source "$_MX_LIB"
+  ROOT="${SELF_DIR:-${ROOT:-}}"
+  MXONEPEER_RECORD_READY=1
+fi
+
 shift
 
 case "$(uname -s)" in
@@ -70,7 +90,11 @@ esac
 
 case "${ACTION}" in
   install)
-    exec bash "$(platform_script "install_service_${PLATFORM_SUFFIX}.sh")" "$@"
+    bash "$(platform_script "install_service_${PLATFORM_SUFFIX}.sh")" "$@"
+    if [[ "$MXONEPEER_RECORD_READY" == "1" ]]; then
+      mxonepeer_write_record
+    fi
+    echo "installed"
     ;;
   start)
     exec bash "$(platform_script "start_service_${PLATFORM_SUFFIX}.sh")" "$@"
@@ -107,7 +131,11 @@ case "${ACTION}" in
     exit 1
     ;;
   uninstall)
-    exec bash "$(platform_script "install_service_${PLATFORM_SUFFIX}.sh")" --uninstall "$@"
+    bash "$(platform_script "install_service_${PLATFORM_SUFFIX}.sh")" --uninstall "$@"
+    if [[ "$MXONEPEER_RECORD_READY" == "1" ]]; then
+      mxonepeer_remove_record
+    fi
+    echo "uninstalled"
     ;;
   -h | --help | help)
     usage

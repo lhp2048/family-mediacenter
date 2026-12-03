@@ -5,20 +5,23 @@ zip 根目录解压后结构:
   app/                         FastAPI 应用
   skills/                      WorkBuddy Skill 源文件
   config.yaml, pyproject.toml
-  family-product.json, INSTALL.txt
+  product.json, INSTALL.txt
   install.bat / install.sh     安装入口（等同 service.* install）
   service.bat / service.sh     服务维护统一入口（REQ：单脚本 + 参数）
   scripts/                     各平台底层脚本
 
 默认端口: 18026
 默认监听: 0.0.0.0（install 会写入 config.yaml server.host，供局域网访问）
+运行时数据（库/下载，默认在安装目录外，升级不丢）:
+  macOS: ~/Library/Application Support/family-smart/family_mediacenter/
+  可用 FAMILY_MEDIACENTER_DATA 覆盖；首次启动会从旧安装目录 data/、downloads/ 自动迁移
 Python: 需要 3.10+；./service.sh install 会自动选 python3.13/3.12/… 并重建旧 .venv
   可选指定: PYTHON_BIN=python3.12 ./service.sh install
 
 Skill 安装（可选，安装后也可在门户「管理中心」产品卡片操作）:
   WorkBuddy:  scripts/install-workbuddy-skill.sh  或  scripts/install-workbuddy-skill.bat
   Cursor:     scripts/install-skill.sh [--user]   或  scripts/install-skill.bat [--user]
-  产品清单 family-product.json 的 skills 段描述可用 Skill；门户解析 zip 时会展示并在管理中心提供安装按钮。
+  产品清单 product.json 的 skills 段描述可用 Skill；门户解析 zip 时会展示并在管理中心提供安装按钮。
 
 健康检查: GET http://127.0.0.1:18026/health
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""读取 family-product.json 单个字段（供 bat 脚本调用）。"""
+"""读取 product.json 单个字段（供 bat 脚本调用）。"""
 
 from __future__ import annotations
 

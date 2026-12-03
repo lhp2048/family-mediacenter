@@ -57,6 +57,7 @@
     <h3 id="task-log-title">下载日志</h3>
     <pre id="task-log-body" class="log-preview"></pre>
     <button type="button" id="task-log-bilibili-btn" class="log-link" hidden onclick="closeTaskLogModal(); openBilibiliQrModal();">B 站扫码登录</button>
+    <button type="button" id="task-log-douyin-btn" class="log-link" hidden onclick="closeTaskLogModal(); openDouyinQrModal();">抖音扫码登录</button>
     <div class="modal-actions">
       <button type="button" class="small secondary" onclick="copyTaskLog()">复制</button>
       <button type="button" class="btn-primary" onclick="closeTaskLogModal()">关闭</button>
@@ -227,7 +228,7 @@ async function pauseTask(id) {
 }
 
 async function cancelTask(id) {
-  if (!confirm('确定取消该下载任务？')) return;
+  if (!(await uiConfirm('确定取消该下载任务？', { danger: true }))) return;
   await fetch(`/api/v1/tasks/${id}/cancel`, { method: 'POST', headers: apiHeaders() });
   invalidateTaskCache();
   refreshTaskList();
@@ -237,14 +238,14 @@ async function deleteTask(id, deleteFile) {
   const msg = deleteFile
     ? '确定删除任务记录并删除本地文件？此操作不可恢复。'
     : '确定删除该任务记录？（不删除本地文件）';
-  if (!confirm(msg)) return;
+  if (!(await uiConfirm(msg, { danger: true }))) return;
   const res = await fetch(`/api/v1/tasks/${id}?delete_file=${deleteFile}`, {
     method: 'DELETE',
     headers: apiHeaders(),
   });
   if (!res.ok) {
     const data = await res.json();
-    alert(data.detail || '删除失败');
+    await uiAlert(data.detail || '删除失败');
   }
   invalidateTaskCache();
   refreshTaskList();
@@ -261,7 +262,7 @@ async function retryTask(url, sourceType) {
   });
   if (!res.ok) {
     const data = await res.json();
-    alert(data.detail || '重试失败');
+    await uiAlert(data.detail || '重试失败');
     return;
   }
   invalidateTaskCache();
@@ -269,10 +270,8 @@ async function retryTask(url, sourceType) {
 }
 
 function copyTaskPath(path) {
-  navigator.clipboard.writeText(path).then(() => {
-    alert('路径已复制');
-  }).catch(() => {
-    prompt('复制路径:', path);
+  uiCopyText(path).then((ok) => {
+    if (ok) uiAlert('路径已复制');
   });
 }
 
@@ -287,6 +286,8 @@ function closeTaskLogModal() {
   if (body) body.textContent = '';
   const bilibiliBtn = document.getElementById('task-log-bilibili-btn');
   if (bilibiliBtn) bilibiliBtn.hidden = true;
+  const douyinBtn = document.getElementById('task-log-douyin-btn');
+  if (douyinBtn) douyinBtn.hidden = true;
 }
 
 async function showTaskLog(id) {
@@ -307,25 +308,29 @@ async function showTaskLog(id) {
       throw new Error(data.detail || `加载失败 (${res.status})`);
     }
     body.textContent = await res.text();
+    const lower = body.textContent.toLowerCase();
     const bilibiliBtn = document.getElementById('task-log-bilibili-btn');
     if (bilibiliBtn) {
-      const lower = body.textContent.toLowerCase();
       bilibiliBtn.hidden = !(body.textContent.includes('412') && lower.includes('bili'));
+    }
+    const douyinBtn = document.getElementById('task-log-douyin-btn');
+    if (douyinBtn) {
+      douyinBtn.hidden = !(lower.includes('douyin') || body.textContent.includes('抖音'));
     }
   } catch (e) {
     body.textContent = e.message || String(e);
     const bilibiliBtn = document.getElementById('task-log-bilibili-btn');
     if (bilibiliBtn) bilibiliBtn.hidden = true;
+    const douyinBtn = document.getElementById('task-log-douyin-btn');
+    if (douyinBtn) douyinBtn.hidden = true;
   }
 }
 
 function copyTaskLog() {
   const body = document.getElementById('task-log-body');
   if (!body || !body.textContent) return;
-  navigator.clipboard.writeText(body.textContent).then(() => {
-    alert('日志已复制');
-  }).catch(() => {
-    prompt('复制日志:', body.textContent);
+  uiCopyText(body.textContent).then((ok) => {
+    if (ok) uiAlert('日志已复制');
   });
 }
 

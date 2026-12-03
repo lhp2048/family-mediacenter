@@ -28,7 +28,7 @@ def main() -> int:
     import argparse
 
     parser = argparse.ArgumentParser(description="Write package sidecar metadata")
-    parser.add_argument("--manifest", default=str(ROOT / "family-product.json"))
+    parser.add_argument("--manifest", default=str(ROOT / "product.json"))
     parser.add_argument("--zip", required=True)
     parser.add_argument("--dist", default=str(ROOT / "dist"))
     parser.add_argument("--out-dir", default=str(ROOT / "dist_out"))
@@ -58,7 +58,7 @@ def main() -> int:
         "monorepoPath": manifest.get("monorepoPath") or "",
         "packageType": manifest.get("packageType") or "",
         "defaultInstallDir": manifest.get("defaultInstallDir") or "",
-        "manifestFile": "family-product.json",
+        "manifestFile": "product.json",
         "portalInstall": "http://127.0.0.1:18024/deploy.html",
     }
     sidecar = out_dir / f"{manifest['id']}.package.json"

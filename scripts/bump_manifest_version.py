@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""打包前将 family-product.json 的 version 更新为 yy.Mdd.hhmm（见仓库 REQ.txt）。"""
+"""打包前将 product.json 的 version 更新为 yy.Mdd.hhmm（见仓库 REQ.txt）。"""
 
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def bump_manifest_version(
     manifest_path.write_text(text, encoding="utf-8")
 
     if dist_path is not None:
-        dist_manifest = dist_path / "family-product.json"
+        dist_manifest = dist_path / "product.json"
         if dist_manifest.is_file():
             dist_manifest.write_text(text, encoding="utf-8")
 
@@ -46,16 +46,16 @@ def bump_manifest_version(
 def main() -> int:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Bump family-product.json version at pack time")
+    parser = argparse.ArgumentParser(description="Bump product.json version at pack time")
     parser.add_argument(
         "--manifest",
-        default=str(ROOT / "family-product.json"),
-        help="Path to family-product.json",
+        default=str(ROOT / "product.json"),
+        help="Path to product.json",
     )
     parser.add_argument(
         "--dist",
         default=str(ROOT / "dist"),
-        help="Sync dist/family-product.json if present",
+        help="Sync dist/product.json if present",
     )
     args = parser.parse_args()
 
